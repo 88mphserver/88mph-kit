@@ -1,0 +1,164 @@
+{
+  "$schema": "https://88mphserver.dev/app-contract/schemas/hosting-manifest-0.2.0.json",
+  "manifestVersion": "0.2.0",
+  "build": {
+    "strategy": "commands",
+    "runtime": {
+      "language": "node",
+      "version": "22"
+    },
+    "install": "npm ci",
+    "build": "npm run build",
+    "caBundleMount": true
+  },
+  "services": [
+    {
+      "name": "web",
+      "kind": "http",
+      "start": "npm run start",
+      "port": 3000,
+      "health": {
+        "liveness": "/api/health",
+        "readiness": "/api/ready"
+      },
+      "shutdown": {
+        "signal": "SIGTERM",
+        "timeout": "PT30S"
+      },
+      "routes": [
+        { "path": "/api/health", "access": "public", "methods": ["GET"] },
+        { "path": "/api/stripe-webhook", "access": "public_callback", "methods": ["POST"] },
+        { "path": "/api/generate-video", "access": "authenticated", "methods": ["POST"], "timeoutSeconds": 180 }
+      ]
+    },
+    {
+      "name": "worker",
+      "kind": "worker",
+      "optional": true,
+      "isolation": "colocatable",
+      "start": "npm run worker",
+      "trigger": {
+        "kind": "database-poll",
+        "target": "main",
+        "interval": "PT2S"
+      }
+    }
+  ],
+  "database": {
+    "engine": "postgres",
+    "version": "16",
+    "extensions": ["pgvector", "pg_trgm", "pgcrypto"],
+    "roles": {
+      "separateInstallerRole": true
+    },
+    "targets": [
+      {
+        "name": "main",
+        "schemas": ["core", "talks"],
+        "envVar": "DATABASE_URL",
+        "consumers": ["web", "worker"],
+        "sharedConnection": false,
+        "migrations": [
+          { "step": "apply prisma migrations", "command": "npx prisma migrate deploy" }
+        ],
+        "seed": { "command": "npx prisma db seed" }
+      }
+    ]
+  },
+  "identity": {
+    "mode": "hybrid",
+    "mechanisms": ["oidc", "session-cookie", "hmac-webhook"]
+  },
+  "env": {
+    "vars": [
+      {
+        "name": "APP_URL",
+        "kind": "config",
+        "phases": ["runtime"],
+        "consumers": ["web"],
+        "required": true,
+        "description": "Public base URL for the application."
+      },
+      {
+        "name": "NEXT_PUBLIC_APP_NAME",
+        "kind": "public",
+        "phases": ["build", "runtime"],
+        "consumers": ["web"],
+        "required": false,
+        "default": "Demo App"
+      },
+      {
+        "name": "DATABASE_URL",
+        "kind": "secret",
+        "phases": ["install", "runtime"],
+        "consumers": ["web", "worker"],
+        "required": true,
+        "description": "PostgreSQL connection string."
+      },
+      {
+        "name": "STRIPE_WEBHOOK_SECRET",
+        "kind": "secret",
+        "phases": ["runtime"],
+        "consumers": ["web"],
+        "required": true,
+        "description": "Stripe webhook signing secret."
+      },
+      {
+        "name": "UPLOADED_FILES_S3_BUCKET",
+        "kind": "config",
+        "phases": ["runtime"],
+        "consumers": ["web"],
+        "required": true,
+        "description": "S3 bucket for uploaded files."
+      },
+      {
+        "name": "UPLOADED_FILES_PUBLIC_BASE_URL",
+        "kind": "config",
+        "phases": ["runtime"],
+        "consumers": ["web"],
+        "required": true,
+        "description": "Public base URL for uploaded files."
+      }
+    ]
+  },
+  "storage": {
+    "objectStorage": {
+      "envVar": "UPLOADED_FILES_S3_BUCKET",
+      "publicBaseUrlEnvVar": "UPLOADED_FILES_PUBLIC_BASE_URL"
+    }
+  },
+  "telemetry": {
+    "logs": "stdout-json",
+    "otel": {
+      "enabled": true,
+      "protocol": "otlp-http"
+    }
+  },
+  "verification": {
+    "smokeRoutes": [
+      { "path": "/api/health", "expectStatus": 200, "auth": "none" },
+      { "path": "/", "expectStatus": 200, "auth": "none" }
+    ]
+  },
+  "metadata": {
+    "appName": "example-app",
+    "provenance": {
+      "source": "mapmyapp",
+      "packetSha256": "abc123"
+    }
+  },
+  "deployment": {
+    "containers": [
+      {
+        "name": "app",
+        "services": ["web", "worker"],
+        "size": "small",
+        "scale": { "min": 1, "max": 2 },
+        "rollout": "rolling"
+      }
+    ],
+    "database": {
+      "placement": "managed"
+    }
+  }
+}

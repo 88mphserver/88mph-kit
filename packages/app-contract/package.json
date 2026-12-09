@@ -1,0 +1,46 @@
+{
+  "name": "@88mphserver/app-contract",
+  "version": "0.2.0",
+  "description": "The single authority for the 88mph hosting contract (v0.2.0): the hosting-manifest schema plus the strict L1 + cross-field validator (pure, offline, deterministic).",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/88mphserver/88mph-kit.git",
+    "directory": "packages/app-contract"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "app-contract": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./schema": "./schema/hosting-manifest.v0.2.0.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "emit-schema": "pnpm run build && node scripts/emit-schema.mjs",
+    "test": "pnpm run build && vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
+  }
+}

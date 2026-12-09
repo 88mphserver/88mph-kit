@@ -1,0 +1,46 @@
+{
+  "name": "@88mphserver/kit",
+  "version": "0.2.0",
+  "description": "CLI and static repo auto-discovery for 88mph hosting contracts (discover + validate).",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/88mphserver/88mph-kit.git",
+    "directory": "packages/kit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "88mph-kit": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "test": "pnpm run build && vitest run"
+  },
+  "dependencies": {
+    "@88mphserver/app-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
+  }
+}
