@@ -12,7 +12,7 @@ export interface ValidationReport {
   validatorVersion: string;
   /** manifestVersion declared in the input, when present and a string. */
   manifestVersion: string | null;
-  /** True iff the manifest is schema-valid against hosting-manifest v0.1.0. */
+  /** True iff the manifest is schema-valid against hosting-manifest v0.2.0. */
   valid: boolean;
   errorCount: number;
   errors: ValidationError[];

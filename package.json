@@ -1,6 +1,6 @@
 {
   "name": "88mph-kit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "license": "MIT",
   "description": "Public utilities monorepo for the 88mphServer hosting contract and static repository discovery CLI.",

@@ -8,5 +8,5 @@
  * MANIFEST_SCHEMA_VERSION is the CONTRACT version manifests declare.
  */
 
-export const VALIDATOR_VERSION = "0.2.0";
+export const VALIDATOR_VERSION = "0.2.1";
 export const MANIFEST_SCHEMA_VERSION = "0.2.0";

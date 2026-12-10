@@ -1,9 +1,13 @@
 {
   "name": "@88mphserver/app-contract",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The single authority for the 88mph hosting contract (v0.2.0): the hosting-manifest schema plus the strict L1 + cross-field validator (pure, offline, deterministic).",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/88mphserver/88mph-kit#readme",
+  "bugs": {
+    "url": "https://github.com/88mphserver/88mph-kit/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/88mphserver/88mph-kit.git",

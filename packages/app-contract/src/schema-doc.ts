@@ -1,7 +1,7 @@
 /**
  * Converts the internal schema definition (schema.ts, the single source of
  * truth) into a standard JSON Schema draft-07 document. The committed document
- * at schema/hosting-manifest.v0.1.0.json is generated from this and guarded
+ * at schema/hosting-manifest.v0.2.0.json is generated from this and guarded
  * against drift by a test.
  *
  * Every object in the emitted document carries "additionalProperties": false —
